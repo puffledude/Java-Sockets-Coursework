@@ -136,7 +136,14 @@ public class Client {
 	 * outputFile: is the name of the file that the server will create
 	*/
 	public void sendMetaData(int portNumber, InetAddress IPAddress, File file, String outputFile) {
-		exitErr("sendMetaData is not implemented");
+		int filesize = file.length();
+		String filename = file.getName();
+		MetaData metaData = new MetaData(filename, filesize);
+
+
+
+
+		//exitErr("sendMetaData is not implemented");
 	}
 
 
