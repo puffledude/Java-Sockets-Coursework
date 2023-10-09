@@ -1,5 +1,6 @@
 import java.io.File;
 import java.io.IOException;
+import java.io.ObjectOutputStream
 import java.net.*;
 import java.util.Scanner;
 
@@ -139,6 +140,8 @@ public class Client {
 		int filesize = file.length();
 		String filename = file.getName();
 		MetaData metaData = new MetaData(filename, filesize);
+		byte[] send = new
+		DatagramPacket metaDP = new DatagramPacket
 
 
 
