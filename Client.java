@@ -138,7 +138,7 @@ public class Client {
 	 * outputFile: is the name of the file that the server will create
 	*/
 	public void sendMetaData(int portNumber, InetAddress IPAddress, File file, String outputFile) {
-		int filesize = file.size();
+		byte filesize = file.length();
 		String filename = outputFile;
 		MetaData metaData = new MetaData();
 		metaData.setName = outputFile;
