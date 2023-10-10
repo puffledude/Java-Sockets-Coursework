@@ -1,6 +1,7 @@
 import java.io.File;
 import java.io.IOException;
-import java.io.ObjectOutputStream
+import java.io.ObjectOutputStream;
+import java.io.ByteArrayOutputStream
 import java.net.*;
 import java.util.Scanner;
 
@@ -137,12 +138,15 @@ public class Client {
 	 * outputFile: is the name of the file that the server will create
 	*/
 	public void sendMetaData(int portNumber, InetAddress IPAddress, File file, String outputFile) {
-		int filesize = file.length();
-		String filename = file.getName();
+		int filesize = outputFile.length();
+		String filename = outputFile.getName();
 		MetaData metaData = new MetaData(filename, filesize);
-		byte[] send = new
-		DatagramPacket metaDP = new DatagramPacket
-
+		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+		ObjectOutputStream objectStream = new ObjectOutputStream(outputStream);
+		outputStream.writeObject(metaData);
+		byte[] data = outputStream.toByteStream;
+		DatagramPacket sendPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
+		socket.send(sendPacket);
 
 
 
