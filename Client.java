@@ -138,17 +138,25 @@ public class Client {
 	 * outputFile: is the name of the file that the server will create
 	*/
 	public void sendMetaData(int portNumber, InetAddress IPAddress, File file, String outputFile) {
-		byte filesize = file.length();
+		long filelength = file.length();
+		int filesize = (int)filelength;
 		String filename = outputFile;
 		MetaData metaData = new MetaData();
-		metaData.setName = outputFile;
-		metaData.setSize = filesize;
+		metaData.setName(outputFile);
+		metaData.setSize(filesize);
 		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-		ObjectOutputStream objectStream = new ObjectOutputStream(outputStream);
-		objectStream.writeObject(metaData);
-		byte[] data = outputStream.toByteArray();
-		DatagramPacket sendPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
-		socket.send(sendPacket);
+		try{
+			ObjectOutputStream objectStream = new ObjectOutputStream(outputStream);
+			objectStream.writeObject(metaData);
+			byte[] data = outputStream.toByteArray();
+			DatagramPacket sendPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
+			socket = new DatagramSocket();
+			socket.send(sendPacket);
+		}
+		catch (IOException e ){
+			System.out.println("Error occured");
+		}
+		
 
 
 
