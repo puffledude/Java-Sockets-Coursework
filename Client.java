@@ -171,30 +171,50 @@ public class Client {
 		//for each received segment, the server validates the checksum and sends an ACK
 		long filesize = file.length();
 		int remaining = (int)filesize;
-		byte[] buffer = new byte[remaining];
 		int low = 0;
+		byte[] full = new byte[remaining];
 		try{
 			FileInputStream fl = new FileInputStream(file);
-			byte[] full = new byte[remaining];
 			fl.read(full);
 		}
 		catch (IOException e){
 			System.out.println("An error occurred");
 		}
-		while (remaining> 0){
-			int seg_size = Math.min(remaining, 4);
-			Segment segment = new Segment();
-//			ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-//			try{
-//				ObjectOutputStream objectOutputStream = new ObjectOutputStream(outputStream);
-//
-//			}
-//			catch (IOException e){
-//				System.out.println("An error occurred");
-			remaining -= seg_size;
+		int count =0;
+		byte[] buffer = new byte[Math.min(remaining, 4)];
+		//Goal, read in 4 bytes in a row
+		for (int i=0; i<remaining; i++){
+			int buffer_size = buffer.length;
+			if (count == 4){
+				System.out.println("Count = "+ count+ " i = "+i);
+				buffer = new byte[Math.min((remaining-i), 4)];
+				buffer[0] = full[i];
+				count = 1;
+				System.out.println(Arrays.toString(buffer));
+			}
+			else {
+				buffer[count] = full[i];
+				System.out.println("Count = "+ count+ " i = "+i);
+				System.out.println(Arrays.toString(buffer));
+				count+=1;
 			}
 
 		}
+
+
+
+
+			//			Segment segment = new Segment();
+////			ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+////			try{
+////				ObjectOutputStream objectOutputStream = new ObjectOutputStream(outputStream);
+////
+////			}
+////			catch (IOException e){
+////				System.out.println("An error occurred");
+//			remaining -= seg_size;
+			}
+
 
 
 
