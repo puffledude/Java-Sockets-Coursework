@@ -3,6 +3,7 @@ import java.io.IOException;
 import java.io.ObjectOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
+import java.io.BufferedReader;
 import java.net.*;
 import java.util.Arrays;
 import java.util.Scanner;
@@ -172,34 +173,78 @@ public class Client {
 		long filesize = file.length();
 		int remaining = (int)filesize;
 		int low = 0;
-		byte[] full = new byte[remaining];
+		char[] full = new char[remaining];
 		try{
-			FileInputStream fl = new FileInputStream(file);
-			fl.read(full);
+			Scanner scanner = new Scanner(file);
+			String input = scanner.nextLine();
+			full =input.toCharArray();
 		}
 		catch (IOException e){
 			System.out.println("An error occurred");
 		}
 		int count =0;
-		byte[] buffer = new byte[Math.min(remaining, 4)];
-		//Goal, read in 4 bytes in a row
+		char[] buffer = new char[Math.min(remaining, 4)];
+		System.out.println(Arrays.toString(full));
+		//Goal, read in 4 bytes in a row, then break new buffer and go again
 		for (int i=0; i<remaining; i++){
-			int buffer_size = buffer.length;
-			if (count == 4){
-				System.out.println("Count = "+ count+ " i = "+i);
-				buffer = new byte[Math.min((remaining-i), 4)];
-				buffer[0] = full[i];
-				count = 1;
-				System.out.println(Arrays.toString(buffer));
-			}
-			else {
-				buffer[count] = full[i];
-				System.out.println("Count = "+ count+ " i = "+i);
-				System.out.println(Arrays.toString(buffer));
-				count+=1;
-			}
 
 		}
+
+
+//		for (int i=0; i<remaining; i++){
+//			int buffer_size = buffer.length;
+//			if (count == 4 || ((remaining-i<4) && count==buffer_size)){
+//				System.out.println("Count = "+ count+ " i = "+i);
+//				System.out.println("Seg Count"+Arrays.toString(buffer));
+//
+//				buffer = new char[Math.min((remaining-i), 4)];
+//				buffer[0] = full[i];
+//				count = 1;
+//			}
+//			else {
+//				buffer[count] = full[i];
+//				System.out.println("Count = "+ count+ " i = "+i);
+//				//System.out.println("Mid Count"+Arrays.toString(buffer));
+//				count+=1;
+//			}
+//
+//		}
+
+
+
+
+
+//		long filesize = file.length();
+//		int remaining = (int)filesize;
+//		int low = 0;
+//		String full = null;
+//		Scanner scanner = null;
+//		try{
+//			scanner = new Scanner(file);
+//			full = scanner.nextLine();
+//			System.out.println(full);
+//		}
+//		catch (IOException e){
+//			System.out.println("An error occurred");
+//		}
+//		int count =0;
+//		Segment segment = new Segment();
+//		StringBuilder payload = new StringBuilder();
+//		//Goal, read in 4 characters in a row, then send before restarting buffer
+//		for (int i=0; i<remaining; i++){
+//			payload.append(full.charAt(i));
+//			if (count == 4|| payload.length() == (remaining-i)){
+//				System.out.println("Segment Payload "+ payload);
+//				segment = new Segment();
+//				count = 0;
+//				//payload.append(full.charAt(i));
+//			}
+//			count+=1;
+//			System.out.println("Current Payload "+ payload);
+//
+
+		}
+
 
 
 
@@ -213,7 +258,6 @@ public class Client {
 ////			catch (IOException e){
 ////				System.out.println("An error occurred");
 //			remaining -= seg_size;
-			}
 
 
 
