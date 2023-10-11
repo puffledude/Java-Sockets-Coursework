@@ -2,7 +2,9 @@ import java.io.File;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
 import java.net.*;
+import java.util.Arrays;
 import java.util.Scanner;
 
 public class Client {
@@ -140,7 +142,6 @@ public class Client {
 	public void sendMetaData(int portNumber, InetAddress IPAddress, File file, String outputFile) {
 		long filelength = file.length();
 		int filesize = (int)filelength;
-		String filename = outputFile;
 		MetaData metaData = new MetaData();
 		metaData.setName(outputFile);
 		metaData.setSize(filesize);
@@ -166,13 +167,39 @@ public class Client {
 
 	/* TODO: Send the file to the server without corruption*/
 	public void sendFileNormal(int portNumber, InetAddress IPAddress, File file) {
+		//each segment has a payload of up to 4 bytes
+		//for each received segment, the server validates the checksum and sends an ACK
+		long filesize = file.length();
+		int remaining = (int)filesize;
+		byte[] buffer = new byte[remaining];
+		int low = 0;
+		try{
+			FileInputStream fl = new FileInputStream(file);
+			byte[] full = new byte[remaining];
+			fl.read(full);
+		}
+		catch (IOException e){
+			System.out.println("An error occurred");
+		}
+		while (remaining> 0){
+			int seg_size = Math.min(remaining, 4);
+			Segment segment = new Segment();
+//			ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+//			try{
+//				ObjectOutputStream objectOutputStream = new ObjectOutputStream(outputStream);
+//
+//			}
+//			catch (IOException e){
+//				System.out.println("An error occurred");
+			remaining -= seg_size;
+			}
 
+		}
 
 
 
 
 		//exitErr("sendFileNormal is not implemented");
-	} 
 
 	/* TODO: This function is essentially the same as the sendFileNormal function
 	 *      except that it resends data segments if no ACK for a segment is 
