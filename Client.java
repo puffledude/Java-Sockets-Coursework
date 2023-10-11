@@ -174,6 +174,21 @@ public class Client {
 		segment.setPayLoad(payload);
 		segment.setType(SegmentType.Data);
 		segment.setChecksum(checksum(payload, true));
+		segment.setSq(sq);
+		segment.setSize(payload.length());
+		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+		try{
+			ObjectOutputStream objectOutputStream = new ObjectOutputStream(outputStream);
+			objectOutputStream.writeObject(segment);
+			byte[] data = outputStream.toByteArray();
+			DatagramPacket sentPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
+			socket = new DatagramSocket();
+			socket.send(sentPacket);
+			System.out.println("Sent segment to server");
+		}
+		catch (IOException e){
+			System.out.println("An error occurred sending the segment");
+		}
 	}
 
 	public int sqSwitch(int sq){
