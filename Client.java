@@ -173,7 +173,7 @@ public class Client {
 		Segment segment = new Segment();
 		segment.setPayLoad(payload);
 		segment.setType(SegmentType.Data);
-		segment.setChecksum(checksum(payload, true));
+		segment.setChecksum(checksum(payload, false));
 		segment.setSq(sq);
 		segment.setSize(payload.length());
 		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
