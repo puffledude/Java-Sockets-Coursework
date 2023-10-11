@@ -165,6 +165,9 @@ public class Client {
 		//exitErr("sendMetaData is not implemented");
 	}
 
+	public void sendSegment(int portNumber, InetAddress IPAddress, File file, char[] payload){
+		System.out.println("Sent payload "+Arrays.toString(payload));
+	}
 
 	/* TODO: Send the file to the server without corruption*/
 	public void sendFileNormal(int portNumber, InetAddress IPAddress, File file) {
