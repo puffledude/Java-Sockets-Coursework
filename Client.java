@@ -169,6 +169,16 @@ public class Client {
 		System.out.println("Sent payload "+Arrays.toString(payload));
 	}
 
+	public int sqSwitch(int sq){
+		if (sq ==0){
+			sq =1;
+		}
+		else{
+			sq = 1;
+		}
+		return sq;
+	}
+
 	/* TODO: Send the file to the server without corruption*/
 	public void sendFileNormal(int portNumber, InetAddress IPAddress, File file) {
 		//each segment has a payload of up to 4 bytes
@@ -187,6 +197,7 @@ public class Client {
 		System.out.println(Arrays.toString(full));
 		//Goal, read in 4 bytes in a row, then break new buffer and go again
 		int count = 0;
+		int sq =0;
 		while (remaining>0){
 			//idea: take away each time from remaining
 			if(remaining >= 4){
@@ -197,7 +208,9 @@ public class Client {
 				}
 				System.out.println(buffer);
 				remaining -=4;
-				sendSegment(portNumber, IPAddress, file, buffer);
+				sendSegment(portNumber, IPAddress, file, buffer,sq);
+				sq = sqSwitch(sq);
+
 			}
 			if (remaining<4){
 				char[] buffer = new char[remaining];
@@ -206,7 +219,8 @@ public class Client {
 					count+=1;
 				}
 				remaining=0;
-				sendSegment(portNumber, IPAddress, file, buffer);
+				sendSegment(portNumber, IPAddress, file, buffer,sq);
+				sq = sqSwitch(sq);
 			}
 		}
 
