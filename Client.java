@@ -166,7 +166,12 @@ public class Client {
 
 	/* TODO: Send the file to the server without corruption*/
 	public void sendFileNormal(int portNumber, InetAddress IPAddress, File file) {
-		exitErr("sendFileNormal is not implemented");
+
+
+
+
+
+		//exitErr("sendFileNormal is not implemented");
 	} 
 
 	/* TODO: This function is essentially the same as the sendFileNormal function
