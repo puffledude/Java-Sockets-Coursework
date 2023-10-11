@@ -165,8 +165,15 @@ public class Client {
 		//exitErr("sendMetaData is not implemented");
 	}
 
-	public void sendSegment(int portNumber, InetAddress IPAddress, File file, char[] payload){
-		System.out.println("Sent payload "+Arrays.toString(payload));
+	public void sendSegment(int portNumber, InetAddress IPAddress, File file, char[] buffer, int sq){
+		System.out.println("Buffer Arrived "+Arrays.toString(buffer));
+		String payload = "";
+		for(int i=0; i<buffer.length;i++)payload+=buffer[i];
+		System.out.println("Payload is+ "+payload);
+		Segment segment = new Segment();
+		segment.setPayLoad(payload);
+		segment.setType(SegmentType.Data);
+		segment.setChecksum(checksum(payload, true));
 	}
 
 	public int sqSwitch(int sq){
