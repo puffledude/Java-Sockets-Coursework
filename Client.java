@@ -172,7 +172,6 @@ public class Client {
 		//for each received segment, the server validates the checksum and sends an ACK
 		long filesize = file.length();
 		int remaining = (int)filesize;
-		int low = 0;
 		char[] full = new char[remaining];
 		try{
 			Scanner scanner = new Scanner(file);
@@ -182,12 +181,30 @@ public class Client {
 		catch (IOException e){
 			System.out.println("An error occurred");
 		}
-		int count =0;
-		char[] buffer = new char[Math.min(remaining, 4)];
 		System.out.println(Arrays.toString(full));
 		//Goal, read in 4 bytes in a row, then break new buffer and go again
-		for (int i=0; i<remaining; i++){
-
+		int count = 0;
+		while (remaining>0){
+			//idea: take away each time from remaining
+			if(remaining >= 4){
+				char[] buffer = new char[4];
+				for(int j =0; j<4; j++){
+					buffer[j] = full[count];
+					count+=1;
+				}
+				System.out.println(buffer);
+				remaining -=4;
+				sendSegment(portNumber, IPAddress, file, buffer);
+			}
+			if (remaining<4){
+				char[] buffer = new char[remaining];
+				for(int k=0; k<remaining; k++){
+					buffer[k] = full[count];
+					count+=1;
+				}
+				remaining=0;
+				sendSegment(portNumber, IPAddress, file, buffer);
+			}
 		}
 
 
