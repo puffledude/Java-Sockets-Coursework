@@ -226,13 +226,8 @@ public class Client {
 		return sq;
 	}
 
-	/* TODO: Send the file to the server without corruption*/
-	public void sendFileNormal(int portNumber, InetAddress IPAddress, File file) {
-		//each segment has a payload of up to 4 bytes
-		//for each received segment, the server validates the checksum and sends an ACK
-		long filesize = file.length();
-		int remaining = (int) filesize;
-		char[] full = new char[remaining];
+	public char[] fileReadIn(File file){  //Method to read text in the file into a character array
+		char[] full = new char[((int)file.length())];
 		try {
 			Scanner scanner = new Scanner(file);
 			String input = scanner.nextLine();
@@ -240,6 +235,15 @@ public class Client {
 		} catch (IOException e) {
 			System.out.println("An error occurred");
 		}
+		return full;
+	}
+	/* TODO: Send the file to the server without corruption*/
+	public void sendFileNormal(int portNumber, InetAddress IPAddress, File file) {
+		//each segment has a payload of up to 4 bytes
+		//for each received segment, the server validates the checksum and sends an ACK
+		long filesize = file.length();
+		int remaining = (int) filesize;
+		char[] full = fileReadIn(file);
 		System.out.println(Arrays.toString(full));
 		//Goal, read in 4 bytes in a row, then break new buffer and go again
 		int count = 0;
