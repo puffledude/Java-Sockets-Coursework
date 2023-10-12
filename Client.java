@@ -165,7 +165,7 @@ public class Client {
 		System.out.println("Buffer Arrived " + Arrays.toString(buffer));
 		String payload = "";
 		for (int i = 0; i < buffer.length; i++) payload += buffer[i];
-		System.out.println("Payload is+ " + payload);
+		System.out.println("Payload is " + payload);
 		Segment segment = new Segment();
 		segment.setPayLoad(payload);
 		segment.setType(SegmentType.Data);
