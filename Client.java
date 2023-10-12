@@ -3,6 +3,7 @@ import java.net.*;
 import java.util.Arrays;
 import java.util.Scanner;
 
+
 public class Client {
 	DatagramSocket socket;
 	static final int RETRY_LIMIT = 4;	/* 
@@ -180,11 +181,18 @@ public class Client {
 			socket = new DatagramSocket();
 			socket.send(sentPacket);
 			System.out.println("Sent segment to server");
-
+//			Thread.sleep(50);
+//			if(!recieveAck(segment)){
+//				System.out.println("No ack recieved");
+//				sendSegment(portNumber, IPAddress, file, buffer, sq);
+//			}
 		}
 		catch (IOException e){
 			System.out.println("An error occurred sending the segment");
 		}
+//		catch (InterruptedException e){
+//			System.out.println("Interrupted exception occured");
+		//}
 	}
 
 	public boolean recieveAck(Segment segment){
@@ -200,6 +208,7 @@ public class Client {
 			Segment ack = (Segment) is.readObject();
 			if (ack.getSq() == segment.getSq()){
 				ack_got = true;
+				System.out.println("Ack got");
 			}
 		} catch (SocketException e) {
 			System.out.println("Trouble receiving ACK from server successfully");;
@@ -267,59 +276,6 @@ public class Client {
 				sq = sqSwitch(sq);
 			}
 		}
-
-
-//		for (int i=0; i<remaining; i++){
-//			int buffer_size = buffer.length;
-//			if (count == 4 || ((remaining-i<4) && count==buffer_size)){
-//				System.out.println("Count = "+ count+ " i = "+i);
-//				System.out.println("Seg Count"+Arrays.toString(buffer));
-//
-//				buffer = new char[Math.min((remaining-i), 4)];
-//				buffer[0] = full[i];
-//				count = 1;
-//			}
-//			else {
-//				buffer[count] = full[i];
-//				System.out.println("Count = "+ count+ " i = "+i);
-//				//System.out.println("Mid Count"+Arrays.toString(buffer));
-//				count+=1;
-//			}
-//
-//		}
-
-
-
-
-
-//		long filesize = file.length();
-//		int remaining = (int)filesize;
-//		int low = 0;
-//		String full = null;
-//		Scanner scanner = null;
-//		try{
-//			scanner = new Scanner(file);
-//			full = scanner.nextLine();
-//			System.out.println(full);
-//		}
-//		catch (IOException e){
-//			System.out.println("An error occurred");
-//		}
-//		int count =0;
-//		Segment segment = new Segment();
-//		StringBuilder payload = new StringBuilder();
-//		//Goal, read in 4 characters in a row, then send before restarting buffer
-//		for (int i=0; i<remaining; i++){
-//			payload.append(full.charAt(i));
-//			if (count == 4|| payload.length() == (remaining-i)){
-//				System.out.println("Segment Payload "+ payload);
-//				segment = new Segment();
-//				count = 0;
-//				//payload.append(full.charAt(i));
-//			}
-//			count+=1;
-//			System.out.println("Current Payload "+ payload);
-//
 
 		}
 
