@@ -196,7 +196,6 @@ public class Client {
 		System.out.println("In receive");
 		boolean ack_got = false;
 		try {
-			socket = new DatagramSocket();
 			byte[] incoming = new byte[1024];
 			DatagramPacket acknowledge = new DatagramPacket(incoming, incoming.length);
 			socket.receive(acknowledge);
@@ -205,7 +204,6 @@ public class Client {
 			ObjectInputStream is = new ObjectInputStream(in);
 			Segment ack = (Segment) is.readObject();
 			if ((ack.getSq() == segment.getSq()) && (ack.getType() == SegmentType.Ack)){
-				System.out.println("Got ack");
 				ack_got = true;
 				System.out.println("Ack got");
 			}
