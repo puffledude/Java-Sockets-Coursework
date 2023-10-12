@@ -231,116 +231,45 @@ public class Client {
 		//each segment has a payload of up to 4 bytes
 		//for each received segment, the server validates the checksum and sends an ACK
 		long filesize = file.length();
-		int remaining = (int)filesize;
+		int remaining = (int) filesize;
 		char[] full = new char[remaining];
-		try{
+		try {
 			Scanner scanner = new Scanner(file);
 			String input = scanner.nextLine();
-			full =input.toCharArray();
-		}
-		catch (IOException e){
+			full = input.toCharArray();
+		} catch (IOException e) {
 			System.out.println("An error occurred");
 		}
 		System.out.println(Arrays.toString(full));
 		//Goal, read in 4 bytes in a row, then break new buffer and go again
 		int count = 0;
-		int sq =0;
-		while (remaining>0){
+		int sq = 0;
+		while (remaining > 0) {
 			//idea: take away each time from remaining
-			if(remaining >= 4){
+			if (remaining >= 4) {
 				char[] buffer = new char[4];
-				for(int j =0; j<4; j++){
+				for (int j = 0; j < 4; j++) {
 					buffer[j] = full[count];
-					count+=1;
+					count += 1;
 				}
 				System.out.println(buffer);
-				remaining -=4;
-				sendSegmentNormal(portNumber, IPAddress, file, buffer,sq);
+				remaining -= 4;
+				sendSegmentNormal(portNumber, IPAddress, file, buffer, sq);
 				sq = sqSwitch(sq);
 
 			}
-			if (remaining<4){
+			if (remaining < 4) {
 				char[] buffer = new char[remaining];
-				for(int k=0; k<remaining; k++){
+				for (int k = 0; k < remaining; k++) {
 					buffer[k] = full[count];
-					count+=1;
+					count += 1;
 				}
-				remaining=0;
-				sendSegmentNormal(portNumber, IPAddress, file, buffer,sq);
+				remaining = 0;
+				sendSegmentNormal(portNumber, IPAddress, file, buffer, sq);
 				sq = sqSwitch(sq);
 			}
 		}
-
-
-//		for (int i=0; i<remaining; i++){
-//			int buffer_size = buffer.length;
-//			if (count == 4 || ((remaining-i<4) && count==buffer_size)){
-//				System.out.println("Count = "+ count+ " i = "+i);
-//				System.out.println("Seg Count"+Arrays.toString(buffer));
-//
-//				buffer = new char[Math.min((remaining-i), 4)];
-//				buffer[0] = full[i];
-//				count = 1;
-//			}
-//			else {
-//				buffer[count] = full[i];
-//				System.out.println("Count = "+ count+ " i = "+i);
-//				//System.out.println("Mid Count"+Arrays.toString(buffer));
-//				count+=1;
-//			}
-//
-//		}
-
-
-
-
-
-//		long filesize = file.length();
-//		int remaining = (int)filesize;
-//		int low = 0;
-//		String full = null;
-//		Scanner scanner = null;
-//		try{
-//			scanner = new Scanner(file);
-//			full = scanner.nextLine();
-//			System.out.println(full);
-//		}
-//		catch (IOException e){
-//			System.out.println("An error occurred");
-//		}
-//		int count =0;
-//		Segment segment = new Segment();
-//		StringBuilder payload = new StringBuilder();
-//		//Goal, read in 4 characters in a row, then send before restarting buffer
-//		for (int i=0; i<remaining; i++){
-//			payload.append(full.charAt(i));
-//			if (count == 4|| payload.length() == (remaining-i)){
-//				System.out.println("Segment Payload "+ payload);
-//				segment = new Segment();
-//				count = 0;
-//				//payload.append(full.charAt(i));
-//			}
-//			count+=1;
-//			System.out.println("Current Payload "+ payload);
-//
-
-		}
-
-
-
-
-
-			//			Segment segment = new Segment();
-////			ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-////			try{
-////				ObjectOutputStream objectOutputStream = new ObjectOutputStream(outputStream);
-////
-////			}
-////			catch (IOException e){
-////				System.out.println("An error occurred");
-//			remaining -= seg_size;
-
-
+	}
 
 
 
