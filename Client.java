@@ -1,9 +1,4 @@
-import java.io.File;
-import java.io.IOException;
-import java.io.ObjectOutputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.FileInputStream;
-import java.io.BufferedReader;
+import java.io.*;
 import java.net.*;
 import java.util.Arrays;
 import java.util.Scanner;
@@ -185,10 +180,37 @@ public class Client {
 			socket = new DatagramSocket();
 			socket.send(sentPacket);
 			System.out.println("Sent segment to server");
+
 		}
 		catch (IOException e){
 			System.out.println("An error occurred sending the segment");
 		}
+	}
+
+	public boolean recieveAck(Segment segment){
+		boolean ack_got = false;
+		try {
+			socket = new DatagramSocket();
+			byte[] incoming = new byte[1024];
+			DatagramPacket acknowledge = new DatagramPacket(incoming, incoming.length);
+			socket.receive(acknowledge);
+			byte[] data = acknowledge.getData();
+			ByteArrayInputStream in = new ByteArrayInputStream(data);
+			ObjectInputStream is = new ObjectInputStream(in);
+			Segment ack = (Segment) is.readObject();
+			if (ack.getSq() == segment.getSq()){
+				ack_got = true;
+			}
+		} catch (SocketException e) {
+			System.out.println("Trouble receiving ACK from server successfully");;
+		}
+		catch (IOException e){
+			System.out.println("IO Exception Occurred");
+		}
+		catch (ClassNotFoundException e){
+			System.out.println("Class not found exception occured");
+		}
+		return ack_got;
 	}
 
 	public int sqSwitch(int sq){
