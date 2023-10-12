@@ -161,7 +161,7 @@ public class Client {
 		//exitErr("sendMetaData is not implemented");
 	}
 
-	public void sendSegment(int portNumber, InetAddress IPAddress, File file, char[] buffer, int sq) {
+	public void sendSegmentNormal(int portNumber, InetAddress IPAddress, File file, char[] buffer, int sq) {
 		System.out.println("Buffer Arrived " + Arrays.toString(buffer));
 		String payload = "";
 		for (int i = 0; i < buffer.length; i++) payload += buffer[i];
@@ -182,16 +182,12 @@ public class Client {
 			socket.send(sentPacket);
 			System.out.println("Sent segment to server");
 			receiveAck(segment);
-//			Thread.sleep(100);
-//			if(!receiveAck(segment)){
-//				System.out.println("No ack recieved");
-//				sendSegment(portNumber, IPAddress, file, buffer, sq);
+
 		} catch (IOException e) {
 			System.out.println("An error occurred sending the segment");
 		}
-//		catch (InterruptedException e){
-//			System.out.println("Interrupted exception occured");
-//		}
+
+
 	}
 	public boolean receiveAck(Segment segment){
 		System.out.println("In receive");
@@ -259,7 +255,7 @@ public class Client {
 				}
 				System.out.println(buffer);
 				remaining -=4;
-				sendSegment(portNumber, IPAddress, file, buffer,sq);
+				sendSegmentNormal(portNumber, IPAddress, file, buffer,sq);
 				sq = sqSwitch(sq);
 
 			}
@@ -270,7 +266,7 @@ public class Client {
 					count+=1;
 				}
 				remaining=0;
-				sendSegment(portNumber, IPAddress, file, buffer,sq);
+				sendSegmentNormal(portNumber, IPAddress, file, buffer,sq);
 				sq = sqSwitch(sq);
 			}
 		}
