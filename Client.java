@@ -181,6 +181,7 @@ public class Client {
 			socket = new DatagramSocket();
 			socket.send(sentPacket);
 			System.out.println("Sent segment to server");
+			receiveAck(segment);
 //			Thread.sleep(100);
 //			if(!receiveAck(segment)){
 //				System.out.println("No ack recieved");
