@@ -229,12 +229,28 @@ public class Client {
 	public char[] fileReadIn(File file){  //Method to read text in the file into a character array
 		char[] full = new char[((int)file.length())];
 		try {
+			int count =0;
 			Scanner scanner = new Scanner(file);
-			String input = scanner.nextLine();
-			full = input.toCharArray();
-		} catch (IOException e) {
-			System.out.println("An error occurred");
+			while (scanner.hasNextByte()){
+				byte input = scanner.nextByte();
+				char next = (char)input;
+				System.out.println(next);
+				full[count] = next;
+				count+=1;
+				}
+//				while (scanner.hasNextByte()){
+//					String input = scanner.nextBy();
+//					char[] line =input.toCharArray();
+//					for(int i = 0; i<line.length; i++){
+//						full[count] = line[i];
+//						count+=1;
+//					}
+			} catch (FileNotFoundException ex) {
+			System.out.println("File specified not found");
+			throw new RuntimeException(ex);
 		}
+//			String input = scanner.nextLine();
+//			full = input.toCharArray()
 		return full;
 	}
 	/* TODO: Send the file to the server without corruption*/
