@@ -161,7 +161,7 @@ public class Client {
 		//exitErr("sendMetaData is not implemented");
 	}
 
-	public void sendSegmentNormal(int portNumber, InetAddress IPAddress, File file, char[] buffer, int sq) {
+	public void sendSegmentNormal(int portNumber, InetAddress IPAddress, char[] buffer, int sq) {
 		System.out.println("Buffer Arrived " + Arrays.toString(buffer));
 		String payload = "";
 		for (int i = 0; i < buffer.length; i++) payload += buffer[i];
@@ -266,7 +266,7 @@ public class Client {
 				}
 				System.out.println(buffer);
 				remaining -= 4;
-				sendSegmentNormal(portNumber, IPAddress, file, buffer, sq);
+				sendSegmentNormal(portNumber, IPAddress, buffer, sq);
 				sq = sqSwitch(sq);
 
 			}
@@ -277,7 +277,7 @@ public class Client {
 					count += 1;
 				}
 				remaining = 0;
-				sendSegmentNormal(portNumber, IPAddress, file, buffer, sq);
+				sendSegmentNormal(portNumber, IPAddress, buffer, sq);
 				sq = sqSwitch(sq);
 			}
 		}
@@ -285,7 +285,7 @@ public class Client {
 
 
 
-		//exitErr("sendFileNormal is not implemented");
+
 
 	/* TODO: This function is essentially the same as the sendFileNormal function
 	 *      except that it resends data segments if no ACK for a segment is 
@@ -308,7 +308,7 @@ public class Client {
 				}
 				System.out.println(buffer);
 				remaining -= 4;
-				sendSegmentNormal(portNumber, IPAddress, file, buffer, sq);
+				sendSegmentNormal(portNumber, IPAddress,  buffer, sq);
 				sq = sqSwitch(sq);
 
 			}
@@ -319,7 +319,7 @@ public class Client {
 					count += 1;
 				}
 				remaining = 0;
-				sendSegmentNormal(portNumber, IPAddress, file, buffer, sq);
+				sendSegmentNormal(portNumber, IPAddress, buffer, sq);
 				sq = sqSwitch(sq);
 			}
 		}
