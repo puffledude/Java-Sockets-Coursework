@@ -249,10 +249,10 @@ public class Client {
 	public void sendFileNormal(int portNumber, InetAddress IPAddress, File file) {
 		//each segment has a payload of up to 4 bytes
 		//for each received segment, the server validates the checksum and sends an ACK
-		long filesize = file.length();
-		int remaining = (int) filesize;
-		char[] full = fileReadIn(file);
-		System.out.println(Arrays.toString(full));
+		long filesize = file.length();  //Get length of the file
+		int remaining = (int) filesize;  //Cast to int
+		char[] full = fileReadIn(file);  // Read the file in using helper method
+		System.out.println(Arrays.toString(full));  // Print to console to ensure the file is read in correctly
 		//Goal, read in 4 bytes in a row, then break new buffer and go again
 		int count = 0;
 		int sq = 0;
@@ -284,10 +284,36 @@ public class Client {
 	}
 
 
+	public void sendSegmentTimeout(int portNumber, InetAddress IPAddress, char[] buffer, int sq , float loss) {
+		System.out.println("Buffer Arrived " + Arrays.toString(buffer));
+		String payload = "";
+		for (char c : buffer) payload += c;
+		System.out.println("Payload is " + payload);
+		Segment segment = new Segment();
+		segment.setPayLoad(payload);
+		segment.setType(SegmentType.Data);
+		segment.setChecksum(checksum(payload, isCorrupted(loss)));
+		segment.setSq(sq);
+		segment.setSize(payload.length());
+		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+		try {
+			ObjectOutputStream objectOutputStream = new ObjectOutputStream(outputStream);
+			objectOutputStream.writeObject(segment);
+			byte[] data = outputStream.toByteArray();
+			DatagramPacket sentPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
+			socket = new DatagramSocket();
+			socket.send(sentPacket);
+			System.out.println("Sent segment to server");
+			receiveAck(segment);
+
+		} catch (IOException e) {
+			System.out.println("An error occurred sending the segment");
+		}
+	}
 
 
 
-	/* TODO: This function is essentially the same as the sendFileNormal function
+		/* TODO: This function is essentially the same as the sendFileNormal function
 	 *      except that it resends data segments if no ACK for a segment is 
 	 *      received from the server.*/
 	public void sendFileWithTimeOut(int portNumber, InetAddress IPAddress, File file, float loss) {
@@ -308,7 +334,7 @@ public class Client {
 				}
 				System.out.println(buffer);
 				remaining -= 4;
-				sendSegmentNormal(portNumber, IPAddress,  buffer, sq);
+				sendSegmentTimeout(portNumber, IPAddress,  buffer, sq, loss);
 				sq = sqSwitch(sq);
 
 			}
@@ -319,7 +345,7 @@ public class Client {
 					count += 1;
 				}
 				remaining = 0;
-				sendSegmentNormal(portNumber, IPAddress, buffer, sq);
+				sendSegmentTimeout(portNumber, IPAddress, buffer, sq,loss);
 				sq = sqSwitch(sq);
 			}
 		}
