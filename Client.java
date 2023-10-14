@@ -233,22 +233,7 @@ public class Client {
 			byte[] bytes = new byte[(int)file.length()];
 			fi.read(bytes);
 			for(int i=0; i<bytes.length; i++)full[i] = (char) bytes[i];
-//			int count =0;
-//			Scanner scanner = new Scanner(file);
-//			while (scanner.hasNextByte()){
-//				byte input = scanner.nextByte();
-//				char next = (char)input;
-//				System.out.println(next);
-//				full[count] = next;
-//				count+=1;
-				}
-//				while (scanner.hasNextByte()){
-//					String input = scanner.nextBy();
-//					char[] line =input.toCharArray();
-//					for(int i = 0; i<line.length; i++){
-//						full[count] = line[i];
-//						count+=1;
-//					}
+		}
 			catch (FileNotFoundException ex) {
 			System.out.println("File specified not found");
 			throw new RuntimeException(ex);
