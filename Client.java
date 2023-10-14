@@ -229,14 +229,18 @@ public class Client {
 	public char[] fileReadIn(File file){  //Method to read text in the file into a character array
 		char[] full = new char[((int)file.length())];
 		try {
-			int count =0;
-			Scanner scanner = new Scanner(file);
-			while (scanner.hasNextByte()){
-				byte input = scanner.nextByte();
-				char next = (char)input;
-				System.out.println(next);
-				full[count] = next;
-				count+=1;
+			FileInputStream fi = new FileInputStream(file);
+			byte[] bytes = new byte[(int)file.length()];
+			fi.read(bytes);
+			for(int i=0; i<bytes.length; i++)full[i] = (char) bytes[i];
+//			int count =0;
+//			Scanner scanner = new Scanner(file);
+//			while (scanner.hasNextByte()){
+//				byte input = scanner.nextByte();
+//				char next = (char)input;
+//				System.out.println(next);
+//				full[count] = next;
+//				count+=1;
 				}
 //				while (scanner.hasNextByte()){
 //					String input = scanner.nextBy();
@@ -245,9 +249,12 @@ public class Client {
 //						full[count] = line[i];
 //						count+=1;
 //					}
-			} catch (FileNotFoundException ex) {
+			catch (FileNotFoundException ex) {
 			System.out.println("File specified not found");
 			throw new RuntimeException(ex);
+		}
+		catch (IOException ex){
+			System.out.println("IO Exception occured");
 		}
 //			String input = scanner.nextLine();
 //			full = input.toCharArray()
