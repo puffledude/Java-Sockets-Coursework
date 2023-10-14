@@ -226,10 +226,10 @@ public class Client {
 		return sq;
 	}
 
-	public char[] fileReadIn(File file){  //Method to read text in the file into a character array
-		char[] full = new char[((int)file.length())];
+	public char[] fileReadIn(File file){  //Method to read contents of a file then return it
+		char[] full = new char[((int)file.length())];  // Create an array of characters
 		try {
-			FileInputStream fi = new FileInputStream(file);
+			FileInputStream fi = new FileInputStream(file);  //Open file in the file output stream
 			byte[] bytes = new byte[(int)file.length()];
 			fi.read(bytes);
 			for(int i=0; i<bytes.length; i++)full[i] = (char) bytes[i];
@@ -291,7 +291,38 @@ public class Client {
 	 *      except that it resends data segments if no ACK for a segment is 
 	 *      received from the server.*/
 	public void sendFileWithTimeOut(int portNumber, InetAddress IPAddress, File file, float loss) {
-		exitErr("sendFileWithTimeOut is not implemented");
+		long filesize = file.length();
+		int remaining = (int) filesize;
+		char[] full = fileReadIn(file);
+		System.out.println(Arrays.toString(full));
+		//Goal, read in 4 bytes in a row, then break new buffer and go again
+		int count = 0;
+		int sq = 0;
+		while (remaining > 0) {
+			//idea: take away each time from remaining
+			if (remaining >= 4) {
+				char[] buffer = new char[4];
+				for (int j = 0; j < 4; j++) {
+					buffer[j] = full[count];
+					count += 1;
+				}
+				System.out.println(buffer);
+				remaining -= 4;
+				sendSegmentNormal(portNumber, IPAddress, file, buffer, sq);
+				sq = sqSwitch(sq);
+
+			}
+			if (remaining < 4) {
+				char[] buffer = new char[remaining];
+				for (int k = 0; k < remaining; k++) {
+					buffer[k] = full[count];
+					count += 1;
+				}
+				remaining = 0;
+				sendSegmentNormal(portNumber, IPAddress, file, buffer, sq);
+				sq = sqSwitch(sq);
+			}
+		}
 	} 
 
 
