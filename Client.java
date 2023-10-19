@@ -1,5 +1,6 @@
 import java.io.*;
 import java.net.*;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Scanner;
 
@@ -226,36 +227,26 @@ public class Client {
 		return sq;
 	}
 
-	public char[] fileReadIn(File file){  //Method to read contents of a file then return it
-		char[] full = new char[((int)file.length())];  // Create an array of characters
+	public ArrayList<char[]> fileReadIn(File file) {  //Method to read contents of a file then return it
+		char[] full = new char[((int) file.length())];  // Create an array of characters
 		try {
 			FileInputStream fi = new FileInputStream(file);  //Open file in the file output stream
-			byte[] bytes = new byte[(int)file.length()];
+			byte[] bytes = new byte[(int) file.length()];
 			fi.read(bytes);
-			for(int i=0; i<bytes.length; i++)full[i] = (char) bytes[i];
-		}
-			catch (FileNotFoundException ex) {
+			for (int i = 0; i < bytes.length; i++) full[i] = (char) bytes[i];
+		} catch (FileNotFoundException ex) {
 			System.out.println("File specified not found");
 			throw new RuntimeException(ex);
-		}
-		catch (IOException ex){
+		} catch (IOException ex) {
 			System.out.println("IO Exception occured");
 		}
-//			String input = scanner.nextLine();
-//			full = input.toCharArray()
-		return full;
-	}
-	/* TODO: Send the file to the server without corruption*/
-	public void sendFileNormal(int portNumber, InetAddress IPAddress, File file) {
-		//each segment has a payload of up to 4 bytes
-		//for each received segment, the server validates the checksum and sends an ACK
 		long filesize = file.length();  //Get length of the file
 		int remaining = (int) filesize;  //Cast to int
-		char[] full = fileReadIn(file);  // Read the file in using helper method
 		System.out.println(Arrays.toString(full));  // Print to console to ensure the file is read in correctly
 		//Goal, read in 4 bytes in a row, then break new buffer and go again
 		int count = 0;
 		int sq = 0;
+		ArrayList<char[]> payloads = new ArrayList<char[]>();
 		while (remaining > 0) {
 			//idea: take away each time from remaining
 			if (remaining >= 4) {
@@ -263,25 +254,93 @@ public class Client {
 				for (int j = 0; j < 4; j++) {
 					buffer[j] = full[count];
 					count += 1;
+					payloads.add(buffer);
 				}
 				System.out.println(buffer);
 				remaining -= 4;
-				sendSegmentNormal(portNumber, IPAddress, buffer, sq);
-				sq = sqSwitch(sq);
-
 			}
 			if (remaining < 4) {
 				char[] buffer = new char[remaining];
 				for (int k = 0; k < remaining; k++) {
 					buffer[k] = full[count];
 					count += 1;
+					payloads.add(buffer);
 				}
 				remaining = 0;
-				sendSegmentNormal(portNumber, IPAddress, buffer, sq);
-				sq = sqSwitch(sq);
+
+
 			}
 		}
+		return payloads;
 	}
+		/* TODO: Send the file to the server without corruption*/
+	public void sendFileNormal(int portNumber, InetAddress IPAddress, File file) {
+		//each segment has a payload of up to 4 bytes
+		//for each received segment, the server validates the checksum and sends an ACK
+
+		ArrayList<char[]> payloads = fileReadIn(file);
+		int sq = 0;
+		for (int i = 0; i < payloads.size(); i++) {
+			char[] buffer = payloads.get(i);
+			String payload = "";
+			for (int j = 0; j < buffer.length; j++) payload += buffer[j];
+			System.out.println("Payload is " + payload);
+			Segment segment = new Segment();
+			segment.setPayLoad(payload);
+			segment.setType(SegmentType.Data);
+			segment.setChecksum(checksum(payload, false));
+			segment.setSq(sq);
+			segment.setSize(payload.length());
+			ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+			try {
+				ObjectOutputStream objectOutputStream = new ObjectOutputStream(outputStream);
+				objectOutputStream.writeObject(segment);
+				byte[] data = outputStream.toByteArray();
+				DatagramPacket sentPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
+				socket = new DatagramSocket();
+				socket.send(sentPacket);
+				System.out.println("Sent segment to server");
+				receiveAck(segment);
+
+			} catch (IOException e) {
+				System.out.println("An error occurred sending the segment");
+			}
+			sq = sqSwitch(sq);
+		}
+	}
+
+//		long filesize = file.length();  //Get length of the file
+//		int remaining = (int) filesize;  //Cast to int
+//		char[] full = fileReadIn(file);  // Read the file in using helper method
+//		System.out.println(Arrays.toString(full));  // Print to console to ensure the file is read in correctly
+//		//Goal, read in 4 bytes in a row, then break new buffer and go again
+//		int count = 0;
+//		int sq = 0;
+//		while (remaining > 0) {
+//			//idea: take away each time from remaining
+//			if (remaining >= 4) {
+//				char[] buffer = new char[4];
+//				for (int j = 0; j < 4; j++) {
+//					buffer[j] = full[count];
+//					count += 1;
+//				}
+//				System.out.println(buffer);
+//				remaining -= 4;
+//				sendSegmentNormal(portNumber, IPAddress, buffer, sq);
+//				sq = sqSwitch(sq);
+//
+//			}
+//			if (remaining < 4) {
+//				char[] buffer = new char[remaining];
+//				for (int k = 0; k < remaining; k++) {
+//					buffer[k] = full[count];
+//					count += 1;
+//				}
+//				remaining = 0;
+//				sendSegmentNormal(portNumber, IPAddress, buffer, sq);
+//				sq = sqSwitch(sq);
+//			}
+//		}
 
 
 	public void sendSegmentTimeout(int portNumber, InetAddress IPAddress, char[] buffer, int sq , float loss) {
@@ -317,38 +376,39 @@ public class Client {
 	 *      except that it resends data segments if no ACK for a segment is 
 	 *      received from the server.*/
 	public void sendFileWithTimeOut(int portNumber, InetAddress IPAddress, File file, float loss) {
-		long filesize = file.length();
-		int remaining = (int) filesize;
-		char[] full = fileReadIn(file);
-		System.out.println(Arrays.toString(full));
-		//Goal, read in 4 bytes in a row, then break new buffer and go again
-		int count = 0;
-		int sq = 0;
-		while (remaining > 0) {
-			//idea: take away each time from remaining
-			if (remaining >= 4) {
-				char[] buffer = new char[4];
-				for (int j = 0; j < 4; j++) {
-					buffer[j] = full[count];
-					count += 1;
-				}
-				System.out.println(buffer);
-				remaining -= 4;
-				sendSegmentTimeout(portNumber, IPAddress,  buffer, sq, loss);
-				sq = sqSwitch(sq);
-
-			}
-			if (remaining < 4) {
-				char[] buffer = new char[remaining];
-				for (int k = 0; k < remaining; k++) {
-					buffer[k] = full[count];
-					count += 1;
-				}
-				remaining = 0;
-				sendSegmentTimeout(portNumber, IPAddress, buffer, sq,loss);
-				sq = sqSwitch(sq);
-			}
-		}
+		System.out.println("Unimplented");
+//		long filesize = file.length();
+//		int remaining = (int) filesize;
+//		 full = fileReadIn(file);
+//		System.out.println(Arrays.toString(full));
+//		//Goal, read in 4 bytes in a row, then break new buffer and go again
+//		int count = 0;
+//		int sq = 0;
+//		while (remaining > 0) {
+//			//idea: take away each time from remaining
+//			if (remaining >= 4) {
+//				char[] buffer = new char[4];
+//				for (int j = 0; j < 4; j++) {
+//					buffer[j] = full[count];
+//					count += 1;
+//				}
+//				System.out.println(buffer);
+//				remaining -= 4;
+//				sendSegmentTimeout(portNumber, IPAddress,  buffer, sq, loss);
+//				sq = sqSwitch(sq);
+//
+//			}
+//			if (remaining < 4) {
+//				char[] buffer = new char[remaining];
+//				for (int k = 0; k < remaining; k++) {
+//					buffer[k] = full[count];
+//					count += 1;
+//				}
+//				remaining = 0;
+//				sendSegmentTimeout(portNumber, IPAddress, buffer, sq,loss);
+//				sq = sqSwitch(sq);
+//			}
+//		}
 	} 
 
 
