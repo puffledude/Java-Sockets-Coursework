@@ -162,7 +162,7 @@ public class Client {
 		//exitErr("sendMetaData is not implemented");
 	}
 
-	public boolean receiveAck(Segment segment){
+	public boolean receiveAck(Segment segment) throws IOException {
 		System.out.println("In receive");
 		boolean ack_got = false;
 		try {
@@ -176,15 +176,15 @@ public class Client {
 			if ((ack.getSq() == segment.getSq()) && (ack.getType() == SegmentType.Ack)){
 				ack_got = true;
 				System.out.println("Ack got");
-			}
-		} catch (SocketException e) {
-			System.out.println("Trouble receiving ACK from server successfully");;
-		}
-		catch (IOException e){
-			System.out.println("IO Exception Occurred");
-		}
+			}}
+//		} catch (SocketException e) {
+//			System.out.println("Trouble receiving ACK from server successfully");;
+//		}
+//		catch (IOException e){
+//			System.out.println("IO Exception Occurred");
+//		}
 		catch (ClassNotFoundException e){
-			System.out.println("Class not found exception occured");
+			System.out.println("Class not found exception occurred");
 		}
 		return ack_got;
 	}
@@ -225,9 +225,9 @@ public class Client {
 				char[] buffer = new char[4];
 				for (int j = 0; j < 4; j++) {
 					buffer[j] = full[count];
-					System.out.println("buffer is: "+ Arrays.toString(buffer));
+					//System.out.println("buffer is: "+ Arrays.toString(buffer));
 					count += 1;
-					System.out.println("Payload array is: "+ payloads.toString());
+					//System.out.println("Payload array is: "+ payloads.toString());
 				}
 				payloads.add(buffer);
 				System.out.println(buffer);
@@ -285,7 +285,7 @@ public class Client {
 	}
 
 
-	public void sendSegmentTimeout(int portNumber, InetAddress IPAddress, String payload, int sq , float loss, int trys, DatagramSocket socket) {
+	public void sendSegmentTimeout(int portNumber, InetAddress IPAddress, String payload, int sq , float loss, int trys) {
 //		System.out.println("Buffer Arrived " + Arrays.toString(buffer));
 //		String payload = "";
 //		for (char c : buffer) payload += c;
@@ -309,9 +309,10 @@ public class Client {
 			System.out.println("Sent segment to server");
 			receiveAck(segment);
 
+
 		} catch (IOException e) {
 			System.out.println("An error occurred sending the segment or no acknowledgement arrived. Resending");
-			sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, trys-1, socket);
+			sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, trys-1);
 		}
 	}
 
@@ -323,14 +324,15 @@ public class Client {
 		ArrayList<char[]> payloads = fileReadIn(file);
 		try {
 			socket = new DatagramSocket();
-			socket.setSoTimeout(5);
+			socket.setSoTimeout(50);
 			int sq = 0;
+			System.out.println("payload array is: "+payloads.toString());
 			for (int i = 0; i < payloads.size(); i++) {
 				char[] buffer = payloads.get(i);
 				String payload = "";
 				for (int j = 0; j < buffer.length; j++) payload += buffer[j];
 				System.out.println("Payload is " + payload);
-				sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, 5, socket);
+				sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, RETRY_LIMIT);
 				sq = sqSwitch(sq);
 			}}
 		catch (SocketException e){
