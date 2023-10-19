@@ -162,7 +162,7 @@ public class Client {
 		//exitErr("sendMetaData is not implemented");
 	}
 
-	public boolean receiveAck(Segment segment) throws IOException {
+	public void receiveAck(Segment segment) throws IOException {
 		System.out.println("In receive");
 		boolean ack_got = false;
 		try {
