@@ -186,7 +186,6 @@ public class Client {
 		catch (ClassNotFoundException e){
 			System.out.println("Class not found exception occurred");
 		}
-		return ack_got;
 	}
 
 	public int sqSwitch(int sq){
