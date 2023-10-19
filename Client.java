@@ -233,7 +233,7 @@ public class Client {
 				System.out.println(buffer);
 				remaining -= 4;
 			}
-			if (remaining < 4) {
+			if ((remaining < 4) && (remaining>0)) {
 				char[] buffer = new char[remaining];
 				for (int k = 0; k < remaining; k++) {
 					buffer[k] = full[count];
