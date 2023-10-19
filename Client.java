@@ -253,14 +253,14 @@ public class Client {
 		//each segment has a payload of up to 4 bytes
 		//for each received segment, the server validates the checksum and sends an ACK
 
-		ArrayList<char[]> payloads = fileReadIn(file);
-		int sq = 0;
+		ArrayList<char[]> payloads = fileReadIn(file);  // Gets payloads from file
+		int sq = 0;  // Set sq
 		for (int i = 0; i < payloads.size(); i++) {
 			char[] buffer = payloads.get(i);
 			String payload = "";
-			for (int j = 0; j < buffer.length; j++) payload += buffer[j];
+			for (int j = 0; j < buffer.length; j++) payload += buffer[j];  // Read in payload from buffer
 			System.out.println("Payload is " + payload);
-			Segment segment = new Segment();
+			Segment segment = new Segment();  // Create a new segment
 			segment.setPayLoad(payload);
 			segment.setType(SegmentType.Data);
 			segment.setChecksum(checksum(payload, false));
@@ -272,10 +272,11 @@ public class Client {
 				objectOutputStream.writeObject(segment);
 				byte[] data = outputStream.toByteArray();
 				DatagramPacket sentPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
-				socket = new DatagramSocket();
-				socket.send(sentPacket);
+				// Create packet to send
+				socket = new DatagramSocket(); // Intialise socket
+				socket.send(sentPacket);  // Send segment to server
 				System.out.println("Sent segment to server");
-				receiveAck(segment);
+				receiveAck(segment);  // Recive acknowledgements
 
 			} catch (IOException e) {
 				System.out.println("An error occurred sending the segment");
@@ -286,10 +287,6 @@ public class Client {
 
 
 	public void sendSegmentTimeout(int portNumber, InetAddress IPAddress, String payload, int sq , float loss, int trys) {
-//		System.out.println("Buffer Arrived " + Arrays.toString(buffer));
-//		String payload = "";
-//		for (char c : buffer) payload += c;
-//		System.out.println("Payload is " + payload);
 		if (trys<=0){
 			exitErr("Too many retries on packet");
 		}
@@ -310,9 +307,9 @@ public class Client {
 			receiveAck(segment);
 
 
-		} catch (IOException e) {
+		} catch (IOException e) {  //If an error occurs (Like a timeout) try again
 			System.out.println("An error occurred sending the segment or no acknowledgement arrived. Resending");
-			sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, trys-1);
+			sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, trys-1);  //Recursive call to the function
 		}
 	}
 
@@ -321,44 +318,22 @@ public class Client {
 	 *      except that it resends data segments if no ACK for a segment is 
 	 *      received from the server.*/
 	public void sendFileWithTimeOut(int portNumber, InetAddress IPAddress, File file, float loss) {
-		ArrayList<char[]> payloads = fileReadIn(file);
+		ArrayList<char[]> payloads = fileReadIn(file);  // Read in array of payloads from file
 		try {
-			socket = new DatagramSocket();
-			socket.setSoTimeout(50);
+			socket = new DatagramSocket();  //Create socket
+			socket.setSoTimeout(50);  //Set socket timeout
 			int sq = 0;
 			System.out.println("payload array is: "+payloads.toString());
-			for (int i = 0; i < payloads.size(); i++) {
+			for (int i = 0; i < payloads.size(); i++) {  //gets the payload from the arraylist
 				char[] buffer = payloads.get(i);
 				String payload = "";
-				for (int j = 0; j < buffer.length; j++) payload += buffer[j];
+				for (int j = 0; j < buffer.length; j++) payload += buffer[j];  // put buffer into payload
 				System.out.println("Payload is " + payload);
-				sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, RETRY_LIMIT);
-				sq = sqSwitch(sq);
+				sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, RETRY_LIMIT);  //Pass to send segment function
+				sq = sqSwitch(sq); //Switch sq
 			}}
 		catch (SocketException e){
 			System.out.println("Socket exception occurred");
 		}}
-
-//			Segment segment = new Segment();
-//			segment.setPayLoad(payload);
-//			segment.setType(SegmentType.Data);
-//			segment.setChecksum(checksum(payload, isCorrupted(loss)));
-//			segment.setSq(sq);
-//			segment.setSize(payload.length());
-//			ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-//			try {
-//				ObjectOutputStream objectOutputStream = new ObjectOutputStream(outputStream);
-//				objectOutputStream.writeObject(segment);
-//				byte[] data = outputStream.toByteArray();
-//				DatagramPacket sentPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
-//				socket = new DatagramSocket();
-//				socket.send(sentPacket);
-//				System.out.println("Sent segment to server");
-//				receiveAck(segment);
-//
-//			} catch (IOException e) {
-//				System.out.println("An error occurred sending the segment");
-//			}
-
 
 }
