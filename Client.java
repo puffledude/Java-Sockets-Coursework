@@ -313,7 +313,6 @@ public class Client {
 	}
 
 
-
 		/* TODO: This function is essentially the same as the sendFileNormal function
 	 *      except that it resends data segments if no ACK for a segment is 
 	 *      received from the server.*/
@@ -325,26 +324,27 @@ public class Client {
 			String payload = "";
 			for (int j = 0; j < buffer.length; j++) payload += buffer[j];
 			System.out.println("Payload is " + payload);
-			Segment segment = new Segment();
-			segment.setPayLoad(payload);
-			segment.setType(SegmentType.Data);
-			segment.setChecksum(checksum(payload, isCorrupted(loss)));
-			segment.setSq(sq);
-			segment.setSize(payload.length());
-			ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-			try {
-				ObjectOutputStream objectOutputStream = new ObjectOutputStream(outputStream);
-				objectOutputStream.writeObject(segment);
-				byte[] data = outputStream.toByteArray();
-				DatagramPacket sentPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
-				socket = new DatagramSocket();
-				socket.send(sentPacket);
-				System.out.println("Sent segment to server");
-				receiveAck(segment);
-
-			} catch (IOException e) {
-				System.out.println("An error occurred sending the segment");
-			}
+			sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, 5);
+//			Segment segment = new Segment();
+//			segment.setPayLoad(payload);
+//			segment.setType(SegmentType.Data);
+//			segment.setChecksum(checksum(payload, isCorrupted(loss)));
+//			segment.setSq(sq);
+//			segment.setSize(payload.length());
+//			ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+//			try {
+//				ObjectOutputStream objectOutputStream = new ObjectOutputStream(outputStream);
+//				objectOutputStream.writeObject(segment);
+//				byte[] data = outputStream.toByteArray();
+//				DatagramPacket sentPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
+//				socket = new DatagramSocket();
+//				socket.send(sentPacket);
+//				System.out.println("Sent segment to server");
+//				receiveAck(segment);
+//
+//			} catch (IOException e) {
+//				System.out.println("An error occurred sending the segment");
+//			}
 			sq = sqSwitch(sq);
 		}
 	} 
