@@ -285,7 +285,7 @@ public class Client {
 	}
 
 
-	public void sendSegmentTimeout(int portNumber, InetAddress IPAddress, String payload, int sq , float loss, int trys) {
+	public void sendSegmentTimeout(int portNumber, InetAddress IPAddress, String payload, int sq , float loss, int trys, DatagramSocket socket) {
 //		System.out.println("Buffer Arrived " + Arrays.toString(buffer));
 //		String payload = "";
 //		for (char c : buffer) payload += c;
@@ -305,15 +305,13 @@ public class Client {
 			objectOutputStream.writeObject(segment);
 			byte[] data = outputStream.toByteArray();
 			DatagramPacket sentPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
-			socket = new DatagramSocket();
-			socket.setSoTimeout(50);
 			socket.send(sentPacket);
 			System.out.println("Sent segment to server");
-			//receiveAck(segment);
+			receiveAck(segment);
 
 		} catch (IOException e) {
 			System.out.println("An error occurred sending the segment or no acknowledgement arrived. Resending");
-			sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, trys-1);
+			sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, trys-1, socket);
 		}
 	}
 
@@ -323,13 +321,22 @@ public class Client {
 	 *      received from the server.*/
 	public void sendFileWithTimeOut(int portNumber, InetAddress IPAddress, File file, float loss) {
 		ArrayList<char[]> payloads = fileReadIn(file);
-		int sq = 0;
-		for (int i = 0; i < payloads.size(); i++) {
-			char[] buffer = payloads.get(i);
-			String payload = "";
-			for (int j = 0; j < buffer.length; j++) payload += buffer[j];
-			System.out.println("Payload is " + payload);
-			sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, 5);
+		try {
+			socket = new DatagramSocket();
+			socket.setSoTimeout(5);
+			int sq = 0;
+			for (int i = 0; i < payloads.size(); i++) {
+				char[] buffer = payloads.get(i);
+				String payload = "";
+				for (int j = 0; j < buffer.length; j++) payload += buffer[j];
+				System.out.println("Payload is " + payload);
+				sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, 5, socket);
+				sq = sqSwitch(sq);
+			}}
+		catch (SocketException e){
+			System.out.println("Socket exception occurred");
+		}}
+
 //			Segment segment = new Segment();
 //			segment.setPayLoad(payload);
 //			segment.setType(SegmentType.Data);
@@ -350,9 +357,6 @@ public class Client {
 //			} catch (IOException e) {
 //				System.out.println("An error occurred sending the segment");
 //			}
-			sq = sqSwitch(sq);
-		}
-	} 
 
 
 }
