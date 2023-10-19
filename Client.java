@@ -162,34 +162,6 @@ public class Client {
 		//exitErr("sendMetaData is not implemented");
 	}
 
-	public void sendSegmentNormal(int portNumber, InetAddress IPAddress, char[] buffer, int sq) {
-		System.out.println("Buffer Arrived " + Arrays.toString(buffer));
-		String payload = "";
-		for (int i = 0; i < buffer.length; i++) payload += buffer[i];
-		System.out.println("Payload is " + payload);
-		Segment segment = new Segment();
-		segment.setPayLoad(payload);
-		segment.setType(SegmentType.Data);
-		segment.setChecksum(checksum(payload, false));
-		segment.setSq(sq);
-		segment.setSize(payload.length());
-		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-		try {
-			ObjectOutputStream objectOutputStream = new ObjectOutputStream(outputStream);
-			objectOutputStream.writeObject(segment);
-			byte[] data = outputStream.toByteArray();
-			DatagramPacket sentPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
-			socket = new DatagramSocket();
-			socket.send(sentPacket);
-			System.out.println("Sent segment to server");
-			receiveAck(segment);
-
-		} catch (IOException e) {
-			System.out.println("An error occurred sending the segment");
-		}
-
-
-	}
 	public boolean receiveAck(Segment segment){
 		System.out.println("In receive");
 		boolean ack_got = false;
@@ -311,39 +283,6 @@ public class Client {
 			sq = sqSwitch(sq);
 		}
 	}
-
-//		long filesize = file.length();  //Get length of the file
-//		int remaining = (int) filesize;  //Cast to int
-//		char[] full = fileReadIn(file);  // Read the file in using helper method
-//		System.out.println(Arrays.toString(full));  // Print to console to ensure the file is read in correctly
-//		//Goal, read in 4 bytes in a row, then break new buffer and go again
-//		int count = 0;
-//		int sq = 0;
-//		while (remaining > 0) {
-//			//idea: take away each time from remaining
-//			if (remaining >= 4) {
-//				char[] buffer = new char[4];
-//				for (int j = 0; j < 4; j++) {
-//					buffer[j] = full[count];
-//					count += 1;
-//				}
-//				System.out.println(buffer);
-//				remaining -= 4;
-//				sendSegmentNormal(portNumber, IPAddress, buffer, sq);
-//				sq = sqSwitch(sq);
-//
-//			}
-//			if (remaining < 4) {
-//				char[] buffer = new char[remaining];
-//				for (int k = 0; k < remaining; k++) {
-//					buffer[k] = full[count];
-//					count += 1;
-//				}
-//				remaining = 0;
-//				sendSegmentNormal(portNumber, IPAddress, buffer, sq);
-//				sq = sqSwitch(sq);
-//			}
-//		}
 
 
 	public void sendSegmentTimeout(int portNumber, InetAddress IPAddress, char[] buffer, int sq , float loss) {
