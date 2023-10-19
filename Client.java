@@ -138,57 +138,44 @@ public class Client {
 	 * outputFile: is the name of the file that the server will create
 	*/
 	public void sendMetaData(int portNumber, InetAddress IPAddress, File file, String outputFile) {
-		long filelength = file.length();
-		int filesize = (int)filelength;
-		MetaData metaData = new MetaData();
-		metaData.setName(outputFile);
-		metaData.setSize(filesize);
+		long filelength = file.length();  // Gets size of the file
+		int filesize = (int)filelength;  // Cast size of the file to int
+		MetaData metaData = new MetaData();  // Creates instance of metadata
+		metaData.setName(outputFile);  // Sets name of output file
+		metaData.setSize(filesize);  // Sets size of output file
 		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 		try{
 			ObjectOutputStream objectStream = new ObjectOutputStream(outputStream);
 			objectStream.writeObject(metaData);
-			byte[] data = outputStream.toByteArray();
-			DatagramPacket sendPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
+			byte[] data = outputStream.toByteArray();  // Turn metadata object into bytes
+			DatagramPacket sendPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);  // Turn into packet
 			socket = new DatagramSocket();
-			socket.send(sendPacket);
+			socket.send(sendPacket);  // Send to server
 		}
 		catch (IOException e ){
-			System.out.println("Error occured");
+			System.out.println("Error occurred");
 		}
-		
-
-
-
-		//exitErr("sendMetaData is not implemented");
 	}
 
-	public void receiveAck(Segment segment) throws IOException {
+	public void receiveAck(Segment segment) throws IOException {  //Throws an IO exception to the method above
 		System.out.println("In receive");
-		boolean ack_got = false;
 		try {
-			byte[] incoming = new byte[1024];
-			DatagramPacket acknowledge = new DatagramPacket(incoming, incoming.length);
-			socket.receive(acknowledge);
-			byte[] data = acknowledge.getData();
+			byte[] incoming = new byte[1024];  //Create buffer for new byte
+			DatagramPacket acknowledge = new DatagramPacket(incoming, incoming.length);  //Create new packet
+			socket.receive(acknowledge);  //Receive data for the packet
+			byte[] data = acknowledge.getData();  // Get data from the packet
 			ByteArrayInputStream in = new ByteArrayInputStream(data);
 			ObjectInputStream is = new ObjectInputStream(in);
-			Segment ack = (Segment) is.readObject();
-			if ((ack.getSq() == segment.getSq()) && (ack.getType() == SegmentType.Ack)){
-				ack_got = true;
+			Segment ack = (Segment) is.readObject();  // get the segment out of the packet
+			if ((ack.getSq() == segment.getSq()) && (ack.getType() == SegmentType.Ack)){  //If all is good, Ack got
 				System.out.println("Ack got");
 			}}
-//		} catch (SocketException e) {
-//			System.out.println("Trouble receiving ACK from server successfully");;
-//		}
-//		catch (IOException e){
-//			System.out.println("IO Exception Occurred");
-//		}
 		catch (ClassNotFoundException e){
 			System.out.println("Class not found exception occurred");
 		}
 	}
 
-	public int sqSwitch(int sq){
+	public int sqSwitch(int sq){  // Switches the value of sq. Reduces code duplication
 		if (sq ==0){
 			sq =1;
 		}
@@ -272,10 +259,10 @@ public class Client {
 				byte[] data = outputStream.toByteArray();
 				DatagramPacket sentPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
 				// Create packet to send
-				socket = new DatagramSocket(); // Intialise socket
+				socket = new DatagramSocket(); // Initialise socket
 				socket.send(sentPacket);  // Send segment to server
 				System.out.println("Sent segment to server");
-				receiveAck(segment);  // Recive acknowledgements
+				receiveAck(segment);  // Wait for acknowledgement
 
 			} catch (IOException e) {
 				System.out.println("An error occurred sending the segment");
@@ -286,10 +273,10 @@ public class Client {
 
 
 	public void sendSegmentTimeout(int portNumber, InetAddress IPAddress, String payload, int sq , float loss, int trys) {
-		if (trys<=0){
+		if (trys<=0){  //If the amount of tries is up, kill the program
 			exitErr("Too many retries on packet");
 		}
-		Segment segment = new Segment();
+		Segment segment = new Segment();  // Create segment
 		segment.setPayLoad(payload);
 		segment.setType(SegmentType.Data);
 		segment.setChecksum(checksum(payload, isCorrupted(loss)));
@@ -300,10 +287,10 @@ public class Client {
 			ObjectOutputStream objectOutputStream = new ObjectOutputStream(outputStream);
 			objectOutputStream.writeObject(segment);
 			byte[] data = outputStream.toByteArray();
-			DatagramPacket sentPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
-			socket.send(sentPacket);
+			DatagramPacket sentPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);  // Create packet
+			socket.send(sentPacket);  // Send packet
 			System.out.println("Sent segment to server");
-			receiveAck(segment);
+			receiveAck(segment);  // Wait for acknowledgement
 
 
 		} catch (IOException e) {  //If an error occurs (Like a timeout) try again
