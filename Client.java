@@ -246,16 +246,18 @@ public class Client {
 		//Goal, read in 4 bytes in a row, then break new buffer and go again
 		int count = 0;
 		int sq = 0;
-		ArrayList<char[]> payloads = new ArrayList<char[]>();
+		ArrayList<char[]> payloads = new ArrayList<>();
 		while (remaining > 0) {
 			//idea: take away each time from remaining
 			if (remaining >= 4) {
 				char[] buffer = new char[4];
 				for (int j = 0; j < 4; j++) {
 					buffer[j] = full[count];
+					System.out.println("buffer is: "+ Arrays.toString(buffer));
 					count += 1;
-					payloads.add(buffer);
+					System.out.println("Payload array is: "+ payloads.toString());
 				}
+				payloads.add(buffer);
 				System.out.println(buffer);
 				remaining -= 4;
 			}
@@ -264,8 +266,9 @@ public class Client {
 				for (int k = 0; k < remaining; k++) {
 					buffer[k] = full[count];
 					count += 1;
-					payloads.add(buffer);
+					System.out.println("Buffer is ending :"+ Arrays.toString(buffer));
 				}
+				payloads.add(buffer);
 				remaining = 0;
 
 
