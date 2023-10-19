@@ -285,11 +285,14 @@ public class Client {
 	}
 
 
-	public void sendSegmentTimeout(int portNumber, InetAddress IPAddress, char[] buffer, int sq , float loss) {
-		System.out.println("Buffer Arrived " + Arrays.toString(buffer));
-		String payload = "";
-		for (char c : buffer) payload += c;
-		System.out.println("Payload is " + payload);
+	public void sendSegmentTimeout(int portNumber, InetAddress IPAddress, String payload, int sq , float loss, int trys) {
+//		System.out.println("Buffer Arrived " + Arrays.toString(buffer));
+//		String payload = "";
+//		for (char c : buffer) payload += c;
+//		System.out.println("Payload is " + payload);
+		if (trys<=0){
+			exitErr("Too many retries on packet");
+		}
 		Segment segment = new Segment();
 		segment.setPayLoad(payload);
 		segment.setType(SegmentType.Data);
@@ -303,12 +306,14 @@ public class Client {
 			byte[] data = outputStream.toByteArray();
 			DatagramPacket sentPacket = new DatagramPacket(data, data.length, IPAddress, portNumber);
 			socket = new DatagramSocket();
+			socket.setSoTimeout(50);
 			socket.send(sentPacket);
 			System.out.println("Sent segment to server");
-			receiveAck(segment);
+			//receiveAck(segment);
 
 		} catch (IOException e) {
-			System.out.println("An error occurred sending the segment");
+			System.out.println("An error occurred sending the segment or no acknowledgement arrived. Resending");
+			sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, trys-1);
 		}
 	}
 
