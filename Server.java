@@ -263,7 +263,6 @@ public class Server {
 					os.writeObject(ackSeg);
 					byte[] dataAck = outputStream.toByteArray();
 					DatagramPacket replyPacket = new DatagramPacket(dataAck, dataAck.length, IPAddress, port);
-					sq = sqSwitch(sq);
 
 					/* Send the Ack segment */
 					socket.send(replyPacket);
@@ -273,6 +272,7 @@ public class Server {
 				if (sq == dataSeg.getSq()){
 					myWriter.write(dataSeg.getPayLoad());
 					currentTotal = currentTotal + dataSeg.getSize();
+					sq = sqSwitch(sq);
 				}
 
 				System.out.println("\t\t>>>>>>> NETWORK: ACK is sent successfully <<<<<<<<<");
