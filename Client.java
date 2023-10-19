@@ -222,7 +222,7 @@ public class Client {
 			sq =1;
 		}
 		else{
-			sq = 1;
+			sq = 0;
 		}
 		return sq;
 	}
