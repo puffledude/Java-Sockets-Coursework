@@ -201,6 +201,15 @@ public class Server {
 
 	}
 
+	public int sqSwitch(int sq){  // Switches the value of sq. Reduces code duplication
+		if (sq ==0){
+			sq =1;
+		}
+		else{
+			sq = 0;
+		}
+		return sq;
+	}
 
 	/*
 	 * THE THREE METHOD THAT YOU HAVE TO IMPLEMENT FOR PART 3
@@ -212,7 +221,7 @@ public class Server {
 		int currentTotal =0;
 		byte[] incomingData = new byte[1024];
 		Segment dataSeg = new Segment();
-
+		int seq = 0;
 		/* while still receiving segments */
 		while (currentTotal < totalBytes) {
 			DatagramPacket incomingPacket = new DatagramPacket(incomingData, incomingData.length);
