@@ -221,7 +221,7 @@ public class Server {
 		int currentTotal =0;
 		byte[] incomingData = new byte[1024];
 		Segment dataSeg = new Segment();
-		int seq = 0;
+		int sq = 0;
 		/* while still receiving segments */
 		while (currentTotal < totalBytes) {
 			DatagramPacket incomingPacket = new DatagramPacket(incomingData, incomingData.length);
@@ -263,14 +263,17 @@ public class Server {
 					os.writeObject(ackSeg);
 					byte[] dataAck = outputStream.toByteArray();
 					DatagramPacket replyPacket = new DatagramPacket(dataAck, dataAck.length, IPAddress, port);
+					sq = sqSwitch(sq);
 
 					/* Send the Ack segment */
 					socket.send(replyPacket);
 				}
 
 				/* write the payload of the data segment to output file */
-				myWriter.write(dataSeg.getPayLoad());
-				currentTotal = currentTotal + dataSeg.getSize();
+				if (sq == dataSeg.getSq()){
+					myWriter.write(dataSeg.getPayLoad());
+					currentTotal = currentTotal + dataSeg.getSize();
+				}
 
 				System.out.println("\t\t>>>>>>> NETWORK: ACK is sent successfully <<<<<<<<<");
 				System.out.println("------------------------------------------------");
