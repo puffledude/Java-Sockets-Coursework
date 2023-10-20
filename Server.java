@@ -254,7 +254,7 @@ public class Server {
 
 				boolean lost = isLost(loss);
 				/* Prepare the Ack segment */
-				if(!lost){
+				if(!lost){  //If the ack is not lost send ack
 					ackSeg.setSq(dataSeg.getSq());
 					ackSeg.setType(SegmentType.Ack);
 					System.out.println("SERVER: Sending an ACK with sq " + ackSeg.getSq());
@@ -270,7 +270,7 @@ public class Server {
 				}
 
 				/* write the payload of the data segment to output file */
-				if (sq == dataSeg.getSq()){
+				if (sq == dataSeg.getSq()){  //Only write if the correct sq is set
 					myWriter.write(dataSeg.getPayLoad());
 					currentTotal = currentTotal + dataSeg.getSize();
 					sq = sqSwitch(sq);
