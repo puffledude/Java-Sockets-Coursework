@@ -252,8 +252,9 @@ public class Server {
 				System.out.println("SERVER: Calculated checksum is " + x + "  VALID");
 				Segment ackSeg = new Segment();
 
+				boolean lost = isLost(loss);
 				/* Prepare the Ack segment */
-				if(!isLost(loss)){
+				if(!lost){
 					ackSeg.setSq(dataSeg.getSq());
 					ackSeg.setType(SegmentType.Ack);
 					System.out.println("SERVER: Sending an ACK with sq " + ackSeg.getSq());
@@ -278,7 +279,9 @@ public class Server {
 				System.out.println("\t\t>>>>>>> NETWORK: ACK is sent successfully <<<<<<<<<");
 				System.out.println("------------------------------------------------");
 				System.out.println("------------------------------------------------");
-
+				if (lost){
+					System.out.println("The ack was lost");
+				}
 			}
 			else
 			{
