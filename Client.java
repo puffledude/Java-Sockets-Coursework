@@ -158,7 +158,7 @@ public class Client {
 	}
 
 	public void receiveAck(Segment segment) throws IOException {  //Throws an IO exception to the method above
-		System.out.println("In receive");
+		System.out.println("Waiting for Acknowledgement");
 		try {
 			byte[] incoming = new byte[1024];  //Create buffer for new byte
 			DatagramPacket acknowledge = new DatagramPacket(incoming, incoming.length);  //Create new packet
@@ -168,7 +168,7 @@ public class Client {
 			ObjectInputStream is = new ObjectInputStream(in);
 			Segment ack = (Segment) is.readObject();  // get the segment out of the packet
 			if ((ack.getSq() == segment.getSq()) && (ack.getType() == SegmentType.Ack)){  //If all is good, Ack got
-				System.out.println("Ack got");
+				System.out.println("Acknowledgement got");
 			}}
 		catch (ClassNotFoundException e){
 			System.out.println("Class not found exception occurred");
@@ -193,10 +193,10 @@ public class Client {
 			fi.read(bytes);
 			for (int i = 0; i < bytes.length; i++) full[i] = (char) bytes[i];
 		} catch (FileNotFoundException ex) {
-			System.out.println("File specified not found");
+			System.out.println("Sender: File specified not found");
 			throw new RuntimeException(ex);
 		} catch (IOException ex) {
-			System.out.println("IO Exception occured");
+			System.out.println("Sender: IO Exception occured");
 		}
 		long filesize = file.length();  //Get length of the file
 		int remaining = (int) filesize;  //Cast to int
@@ -224,9 +224,11 @@ public class Client {
 				for (int k = 0; k < remaining; k++) {
 					buffer[k] = full[count];
 					count += 1;
-					System.out.println("Buffer is ending :"+ Arrays.toString(buffer));
+					System.out.println("Buffer is :"+ Arrays.toString(buffer));
 				}
 				payloads.add(buffer);
+				System.out.println("Buffer is ending :"+ Arrays.toString(buffer));
+				System.out.println("------------------------------------------------");
 				remaining = 0;
 
 
@@ -263,6 +265,7 @@ public class Client {
 				socket.send(sentPacket);  // Send segment to server
 				System.out.println("Sent segment to server");
 				receiveAck(segment);  // Wait for acknowledgement
+				System.out.println("------------------------------------------------");
 
 			} catch (IOException e) {
 				System.out.println("An error occurred sending the segment");
@@ -291,6 +294,7 @@ public class Client {
 			socket.send(sentPacket);  // Send packet
 			System.out.println("Sent segment to server");
 			receiveAck(segment);  // Wait for acknowledgement
+			System.out.println("------------------------------------------------");
 
 
 		} catch (IOException e) {  //If an error occurs (Like a timeout) try again
