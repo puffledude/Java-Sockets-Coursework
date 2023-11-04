@@ -74,7 +74,7 @@ public class Client {
 	 */
 
 	public static void main(String[] args) throws IOException, InterruptedException {
-		if (args.length < 5) {
+		if (args.length < 5) {  //If the number of arguments is less than 5, prompt user then exit
 			System.err.println("Usage: java Client <host name> <port number> <input file name> <output file name> <nm|wt>");
 			System.err.println("host name: is server IP address (e.g. 127.0.0.1) ");
 			System.err.println("port number: is a positive number in the range 1025 to 65535");
@@ -84,7 +84,7 @@ public class Client {
 			System.exit(1);
 		}
 
-		Client client = new Client();
+		Client client = new Client();  // Create an instance of Client
 		String hostName = args[0];
 		int portNumber = Integer.parseInt(args[1]);
 		InetAddress ip = InetAddress.getByName(hostName);
@@ -100,9 +100,9 @@ public class Client {
 
 
 		System.out.println ("SENDER: Sending meta data");
-		client.sendMetaData(portNumber, ip, file, outputFile); 
+		client.sendMetaData(portNumber, ip, file, outputFile);  // Send metadata
 
-		if (choice.equalsIgnoreCase("wt")) {
+		if (choice.equalsIgnoreCase("wt")) {  // If wt, ask user for probability of loss
 			System.out.println("Enter the probability of a corrupted checksum (between 0 and 1): ");
 			loss = sc.nextFloat();
 		} 
@@ -118,7 +118,7 @@ public class Client {
 		case "wt": 
 			client.sendFileWithTimeOut(portNumber, ip, file, loss);
 			break; 
-		default:
+		default:  // If not nm or wt entered, output error
 			System.out.println("Error! mode is not recognised");
 		} 
 
@@ -190,8 +190,8 @@ public class Client {
 		try {
 			FileInputStream fi = new FileInputStream(file);  //Open file in the file output stream
 			byte[] bytes = new byte[(int) file.length()];
-			fi.read(bytes);
-			for (int i = 0; i < bytes.length; i++) full[i] = (char) bytes[i];
+			fi.read(bytes);  // Read in file in bytes
+			for (int i = 0; i < bytes.length; i++) full[i] = (char) bytes[i];  // Turn bytes into characters
 		} catch (FileNotFoundException ex) {
 			System.out.println("Sender: File specified not found");
 			throw new RuntimeException(ex);
@@ -204,10 +204,10 @@ public class Client {
 		//Goal, read in 4 bytes in a row, then break new buffer and go again
 		int count = 0;
 		int sq = 0;
-		ArrayList<char[]> payloads = new ArrayList<>();
+		ArrayList<char[]> payloads = new ArrayList<>();  // Arraylist of char arrays
 		while (remaining > 0) {
 			//idea: take away each time from remaining
-			if (remaining >= 4) {
+			if (remaining >= 4) {  //If remaining>4 , then use for loop to input into buffer
 				char[] buffer = new char[4];
 				for (int j = 0; j < 4; j++) {
 					buffer[j] = full[count];
@@ -215,18 +215,18 @@ public class Client {
 					count += 1;
 					//System.out.println("Payload array is: "+ payloads.toString());
 				}
-				payloads.add(buffer);
+				payloads.add(buffer);  // add buffer to payloads
 				System.out.println(buffer);
 				remaining -= 4;
 			}
-			if ((remaining < 4) && (remaining>0)) {
+			if ((remaining < 4) && (remaining>0)) {  // If 0<remaining<4 then put remaining elements in buffer
 				char[] buffer = new char[remaining];
 				for (int k = 0; k < remaining; k++) {
 					buffer[k] = full[count];
 					count += 1;
 					System.out.println("Buffer is :"+ Arrays.toString(buffer));
 				}
-				payloads.add(buffer);
+				payloads.add(buffer);  // add buffer to payloads
 				System.out.println("Buffer is ending :"+ Arrays.toString(buffer));
 				System.out.println("------------------------------------------------");
 				remaining = 0;
@@ -234,7 +234,7 @@ public class Client {
 
 			}
 		}
-		return payloads;
+		return payloads;  // Returns arraylist of char arrays
 	}
 		/* TODO: Send the file to the server without corruption*/
 	public void sendFileNormal(int portNumber, InetAddress IPAddress, File file) {
@@ -282,7 +282,7 @@ public class Client {
 		Segment segment = new Segment();  // Create segment
 		segment.setPayLoad(payload);
 		segment.setType(SegmentType.Data);
-		segment.setChecksum(checksum(payload, isCorrupted(loss)));
+		segment.setChecksum(checksum(payload, isCorrupted(loss)));  // check to see if checksum simulates corruption
 		segment.setSq(sq);
 		segment.setSize(payload.length());
 		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -314,10 +314,10 @@ public class Client {
 			socket.setSoTimeout(50);  //Set socket timeout
 			int sq = 0;
 			System.out.println("payload array is: "+payloads.toString());
-			for (int i = 0; i < payloads.size(); i++) {  //gets the payload from the arraylist
+			for (int i = 0; i < payloads.size(); i++) {  // Gets the payload from the arraylist
 				char[] buffer = payloads.get(i);
 				String payload = "";
-				for (int j = 0; j < buffer.length; j++) payload += buffer[j];  // put buffer into payload
+				for (int j = 0; j < buffer.length; j++) payload += buffer[j];  // Put payload into string
 				System.out.println("Payload is " + payload);
 				sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, RETRY_LIMIT);  //Pass to send segment function
 				sq = sqSwitch(sq); //Switch sq
