@@ -298,7 +298,8 @@ public class Client {
 
 
 		} catch (IOException e) {  //If an error occurs (Like a timeout) try again
-			System.out.println("An error occurred sending the segment or no acknowledgement arrived. Resending");
+			System.out.println("An error occurred sending the segment or no acknowledgement arrived.");
+			System.out.println("\t\t>>>>>>> Client: Resending ACK <<<<<<<<<");
 			sendSegmentTimeout(portNumber, IPAddress, payload, sq, loss, trys-1);  //Recursive call to the function
 		}
 	}
