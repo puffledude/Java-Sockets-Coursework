@@ -51,7 +51,7 @@ public class Server {
 	}
 
 
-	/* Received meta data (expected size and name to write output to) from the client */
+	/* Received metadata (expected size and name to write output to) from the client */
 	public void ReceiveMetaData() throws IOException, InterruptedException {
 		MetaData metaData = new MetaData();
 
@@ -74,7 +74,7 @@ public class Server {
 	}
 
 
-	/* Receive the file in chuncks from the client */
+	/* Receive the file in chunks from the client */
 	public void receiveFileNormal() throws IOException {
 		FileWriter myWriter = new FileWriter(outputFileName);
 		int currentTotal =0;
@@ -106,7 +106,7 @@ public class Server {
 
 			int x = checksum(dataSeg.getPayLoad());
 
-			//If the calculated checksum is same as that of received checksum then send corrosponding ack
+			//If the calculated checksum is same as that of received checksum then send corresponding ack
 			if(x == dataSeg.getChecksum()){
 				System.out.println("SERVER: Calculated checksum is " + x + "  VALID");
 				Segment ackSeg = new Segment();
