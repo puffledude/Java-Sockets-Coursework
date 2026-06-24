@@ -6,3 +6,6 @@ Segment.class
 output.txt
 SegmentType.class
 Server.class
+*.class
+*.iml
+out
